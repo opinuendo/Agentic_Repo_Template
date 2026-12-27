@@ -44,7 +44,7 @@ jobs:
       actions: read
       contents: read
       security-events: write # to show results in the Security tab
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
     with:
       # The Security tab upload is free on public repos; private repos need GitHub's paid product.
       upload-sarif: ${{ !github.event.repository.private }}
