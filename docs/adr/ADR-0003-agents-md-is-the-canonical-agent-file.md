@@ -15,11 +15,15 @@ at the start of every session, so its length is a cost paid on every task.
 
 - **`AGENTS.md` at the repo root is the single source of agent instructions.** Anything true no matter
   which tool is working goes there, by default.
-- **`CLAUDE.md` begins with the line `@AGENTS.md`**, which makes Claude load `AGENTS.md`. Below it,
-  `CLAUDE.md` holds only what is specific to Claude: subagent definitions in `.claude/agents/`, shared
-  settings in `.claude/settings.json`, skills, hooks, and where personal notes go.
-- **Other tools follow the same pattern:** their file points to `AGENTS.md` and adds only that tool's
-  specifics.
+- **`CLAUDE.md` and `GEMINI.md` begin with `@AGENTS.md`**, which makes Claude Code and Gemini CLI
+  import `AGENTS.md`. Below that line, each holds only what is specific to that tool (model-tier
+  mappings, subagents, shared settings, and where personal notes go).
+- **Tools that read `AGENTS.md` natively** (such as OpenAI Codex and Antigravity) need no pointer
+  file; they read `AGENTS.md` directly and use their own git-ignored override file (such as
+  `AGENTS.override.md` for Codex) for personal preferences.
+- **Other common tools ship with tiny pointer files:** [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md)
+  (GitHub Copilot) and [`.cursor/rules/agents.mdc`](../../.cursor/rules/agents.mdc) (Cursor) each
+  point straight to `AGENTS.md` with no duplicated rules. Additional tools follow the same pattern.
 - **The test for placement:** would a different AI tool need to know this? If yes, `AGENTS.md`.
 - **`AGENTS.md` stays short**, aiming for under about 150 lines. Detail lives in linked docs, reached
   through its routing table. Large subdirectories may have their own short `AGENTS.md`.
@@ -32,8 +36,10 @@ at the start of every session, so its length is a cost paid on every task.
   3. CI checks that the table and the files match.
 - **Topic files are for specialties that cut across the repo**; rules for one folder go in a nested
   `AGENTS.md` in that folder, which some tools load automatically there.
-- **Personal preferences stay out of the repo**: `CLAUDE.local.md`, `.claude/settings.local.json`, and
-  user memory are git-ignored or live outside the repo.
+- **Personal preferences stay out of the repo**: local agent files (`AGENTS.override.md`,
+  `CLAUDE.local.md`, `GEMINI.local.md`, `.claude/settings.local.json`,
+  `.gemini/settings.local.json`, `.codex/config.local.toml`, `.cursor/*.local.*`) and user memory
+  are git-ignored or live outside the repo, while shared team configs may be committed.
 
 ## Consequences
 

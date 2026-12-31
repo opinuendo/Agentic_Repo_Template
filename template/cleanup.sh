@@ -42,7 +42,7 @@ perl -pi -e 's/^Copyright \(c\) .*$/Copyright (c) <year> <copyright holder>/' LI
 
 echo "Removing template-only lines from STARTING_POINT.md..."
 perl -ni -e 'print unless /template only:/' STARTING_POINT.md
-perl -pi -e 's/├── osv-scanner\.yml/└── osv-scanner.yml/' STARTING_POINT.md
+perl -pi -e 's/├── secret-scanning\.yml/└── secret-scanning.yml/' STARTING_POINT.md
 
 echo "Recording the project's creation in docs/next-steps.md..."
 today=$(date +%Y-%m-%d)
@@ -53,5 +53,7 @@ rm -rf template
 
 echo
 echo "Done. Placeholders still to fill in:"
-grep -rniE '<(repo-name|one or two sentences|install command|test command|lint command|format command|build command|your |the files to read|add the few rules|this repo.s url|list project skills|year|copyright holder|number|maintainer|names|which versions)' \
-  --include='*.md' --include='*.yml' --include=LICENSE . 2>/dev/null | grep -v -e '^./.git/' -e '^./STARTING_POINT.md' || echo "  none found"
+grep -rniE '<(repo-name|one or two sentences|install command|test command|lint command|format command|build command|your |the files to read|add the few rules|this repo.s url|list project skills|year|copyright holder|number|maintainer|names|which versions|what, )|Date:\*\* YYYY-MM-DD' \
+  --include='*.md' --include='*.yml' --include=LICENSE . 2>/dev/null \
+  | grep -v -e '^./.git/' -e '^./STARTING_POINT.md' -e '^./docs/adr/template.md' -e '^./docs/proposals/_template.md' \
+  || echo "  none found"

@@ -13,13 +13,14 @@ permissions:
 
 jobs:
   checks:
-    name: Install, lint, test, build
+    name: Install, lint, format check, test, build
     runs-on: ubuntu-latest
     env:
       # The same commands as the Commands table in AGENTS.md. Change both together (ADR-0008).
       # A command left empty is skipped with a warning, so a fresh copy of the template passes.
       INSTALL_CMD: ""
       LINT_CMD: ""
+      FORMAT_CMD: "" # Use a check-only flag in CI (e.g. `prettier --check .`, `ruff format --check .`)
       TEST_CMD: ""
       BUILD_CMD: ""
     steps:
@@ -33,6 +34,9 @@ jobs:
       - name: Lint
         run: |
           if [ -z "$LINT_CMD" ]; then echo "::warning title=Lint skipped::Set LINT_CMD in .github/workflows/ci.yml"; else bash -c "$LINT_CMD"; fi
+      - name: Format check
+        run: |
+          if [ -z "$FORMAT_CMD" ]; then echo "::warning title=Format check skipped::Set FORMAT_CMD in .github/workflows/ci.yml"; else bash -c "$FORMAT_CMD"; fi
       - name: Test
         run: |
           if [ -z "$TEST_CMD" ]; then echo "::warning title=Test skipped::Set TEST_CMD in .github/workflows/ci.yml"; else bash -c "$TEST_CMD"; fi

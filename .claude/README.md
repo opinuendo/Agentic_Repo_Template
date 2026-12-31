@@ -12,8 +12,10 @@ JSON can't hold comments, so the reasoning for each rule is here.
 | Rule | Why |
 |---|---|
 | `ask` on `git push`, `git merge` | Pushing and merging are visible to others and harder to undo; `AGENTS.md` says agents ask first (ADR-0004) |
+| `ask` on `git reset --hard`, `git clean` | Destructive git commands can wipe uncommitted work permanently |
 | `ask` on `gh pr create` / `gh pr merge` | The same rule for pull requests. GitHub is the only supported host (ADR-0007) |
-| `deny` reading `.env`, `.env.*`, `*.pem`, `*.key` | Secrets should never enter an agent's context, where they could end up in a log, a commit, or a request to another service |
+| `ask` on `gh api` | Gates all GitHub API calls so an agent can't dismiss Dependabot alerts or change repo settings without a person's OK (ADR-0006) |
+| `deny` `Read` and `Grep` on nested `.env`, `.env.local`, `.env.dev*`, `.env.prod*`, `.env.staging*`, `.env.test*`, `.env.secret*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `credentials.json`, `*service-account*.json`, `.npmrc`, `.pypirc`, SSH keys | Secrets should never enter an agent's context, where they could end up in a log, a commit, or a request to another service. `.env.example` stays readable so agents know which variables exist |
 
 Nothing is in `allow`, so each teammate approves other commands as they come up. If the same safe
 commands (the test or lint command, for example) are approved again and again, add them to `allow`

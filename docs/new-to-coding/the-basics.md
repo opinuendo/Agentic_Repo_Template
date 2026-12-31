@@ -54,4 +54,4 @@ is in [`docs/adr/`](../adr/).
 
 ---
 
-Next: [your first contribution](first-contribution.md).
+Next: [working with AI agents](working-with-agents.md).

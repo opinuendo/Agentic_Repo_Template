@@ -3,14 +3,47 @@
     "ask": [
       "Bash(git push:*)",
       "Bash(git merge:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)",
       "Bash(gh pr create:*)",
-      "Bash(gh pr merge:*)"
+      "Bash(gh pr merge:*)",
+      "Bash(gh api:*)"
     ],
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.local)",
+      "Read(./**/.env.dev*)",
+      "Read(./**/.env.prod*)",
+      "Read(./**/.env.staging*)",
+      "Read(./**/.env.test*)",
+      "Read(./**/.env.secret*)",
       "Read(./**/*.pem)",
-      "Read(./**/*.key)"
+      "Read(./**/*.key)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.pfx)",
+      "Read(./**/credentials.json)",
+      "Read(./**/*service-account*.json)",
+      "Read(./**/.npmrc)",
+      "Read(./**/.pypirc)",
+      "Read(./**/id_rsa*)",
+      "Read(./**/id_ed25519*)",
+      "Grep(./**/.env)",
+      "Grep(./**/.env.local)",
+      "Grep(./**/.env.dev*)",
+      "Grep(./**/.env.prod*)",
+      "Grep(./**/.env.staging*)",
+      "Grep(./**/.env.test*)",
+      "Grep(./**/.env.secret*)",
+      "Grep(./**/*.pem)",
+      "Grep(./**/*.key)",
+      "Grep(./**/*.p12)",
+      "Grep(./**/*.pfx)",
+      "Grep(./**/credentials.json)",
+      "Grep(./**/*service-account*.json)",
+      "Grep(./**/.npmrc)",
+      "Grep(./**/.pypirc)",
+      "Grep(./**/id_rsa*)",
+      "Grep(./**/id_ed25519*)"
     ]
   }
 }

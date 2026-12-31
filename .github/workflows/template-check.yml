@@ -42,3 +42,44 @@ jobs:
       - name: Check links in the new project
         working-directory: ${{ runner.temp }}/project
         run: python3 "$GITHUB_WORKSPACE/.github/scripts/check-links.py"
+
+  adopt:
+    name: Existing-repo adoption preserves files and leaves no template files
+    if: ${{ github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run adopt.sh against a mock existing repo
+        run: |
+          mkdir -p "$RUNNER_TEMP/existing/.github/workflows"
+          echo "# Existing App" > "$RUNNER_TEMP/existing/README.md"
+          echo "Existing License" > "$RUNNER_TEMP/existing/LICENSE"
+          echo "dist/" > "$RUNNER_TEMP/existing/.gitignore"
+          echo "name: Existing CI" > "$RUNNER_TEMP/existing/.github/workflows/ci.yml"
+          TEMPLATE_ADOPT_TEST=1 bash template/adopt.sh "$RUNNER_TEMP/existing"
+
+      - name: Check existing files were preserved and nothing template-only was copied
+        working-directory: ${{ runner.temp }}/existing
+        run: |
+          fail=0
+          grep -qx '# Existing App' README.md || { echo "::error::README.md was overwritten"; fail=1; }
+          grep -qx 'Existing License' LICENSE || { echo "::error::LICENSE was overwritten"; fail=1; }
+          grep -qx 'name: Existing CI' .github/workflows/ci.yml || { echo "::error::ci.yml was overwritten"; fail=1; }
+          grep -qx 'dist/' .gitignore || { echo "::error::existing .gitignore entry lost"; fail=1; }
+          grep -qx '!\.env\.example' .gitignore || { echo "::error::template .gitignore entries not merged"; fail=1; }
+          [ ! -e template ] || { echo "::error::template/ was copied"; fail=1; }
+          [ ! -e .github/workflows/template-check.yml ] || { echo "::error::template-check.yml was copied"; fail=1; }
+          grep -q 'adopted the Agentic Repo Template' docs/next-steps.md || { echo "::error::docs/next-steps.md has no adoption entry"; fail=1; }
+          if grep -rn --exclude-dir=.git '2026-11-22-teaching-security' . ; then
+            echo "::error::references to template-only files remain (listed above)"; fail=1
+          fi
+          exit "$fail"
+
+      - name: Check links and agent files in the adopted repo
+        working-directory: ${{ runner.temp }}/existing
+        run: |
+          python3 .github/scripts/check-links.py
+          python3 .github/scripts/check-agent-files.py

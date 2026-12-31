@@ -24,6 +24,6 @@ exists: agents tend to report work as finished, and a reviewer can only check wh
 - [ ] Any new dependency is explained, and dependency review passes (ADR-0006)
 - [ ] READMEs, conventions, and `docs/next-steps.md` match the change, so the next session starts
       from the truth
-- [ ] Substantial changes had a fresh-context review (the `reviewer` subagent or a person), because
-      whoever wrote a change is the worst judge of its blind spots
+- [ ] Substantial changes had a fresh-context review (a reviewer subagent, a fresh session, or a
+      person), because whoever wrote a change is the worst judge of its blind spots
 - [ ] No credentials, personal data, or local settings files added

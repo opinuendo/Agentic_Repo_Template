@@ -1,11 +1,22 @@
 # Personal agent settings and notes stay out of the repo (ADR-0003)
+AGENTS.override.md
 CLAUDE.local.md
+GEMINI.local.md
 .claude/settings.local.json
+.gemini/settings.local.json
+.codex/config.local.toml
+.cursor/*.local.*
 
-# Secrets
+# Secrets (keep safe templates like .env.example committed; ADR-0006)
 .env
 .env.*
+!.env.example
+!.env.template
 *.pem
 *.key
+*.p12
+*.pfx
+credentials.json
+*service-account*.json
 
 # Add your stack's build output and caches below

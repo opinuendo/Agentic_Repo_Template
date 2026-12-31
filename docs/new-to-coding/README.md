@@ -10,9 +10,11 @@ If you already code and know basic git, skip to the [learning path](../learning-
 
 1. **[The basics](the-basics.md):** repositories, commits, branches, pull requests, tests and
    checks, in plain words. About 20 minutes.
-2. **[Your first contribution](first-contribution.md):** make a real, small change to this repo and
+2. **[Working with AI agents](working-with-agents.md):** how to plan before coding, review
+   agent-written diffs, spot rabbit holes, and undo safely.
+3. **[Your first contribution](first-contribution.md):** make a real, small change to this repo and
    take it all the way to a merged pull request.
-3. **The [learning path](../learning-path.md):** how this repo's particular practices work, with
+4. **The [learning path](../learning-path.md):** how this repo's particular practices work, with
    exercises.
 
 Keep the [glossary](../glossary.md) open in another tab. Every term in bold in these pages is in it.

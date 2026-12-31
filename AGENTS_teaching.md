@@ -6,8 +6,9 @@ is on or someone is learning. Teaching mode is off by default (ADR-0005).
 ## Turning it on
 
 A learner adds a line saying "Use teaching mode from AGENTS_teaching.md" to their own tool's
-personal, git-ignored instructions (for Claude, see [`CLAUDE.md`](CLAUDE.md)). It's personal so one
-learner's setting never changes anyone else's agent (ADR-0003).
+personal, git-ignored instructions—`CLAUDE.local.md` (Claude), `GEMINI.local.md` (Gemini),
+`AGENTS.override.md` (Codex), or user memory. It's personal so one learner's setting never changes
+anyone else's agent (ADR-0003).
 
 ## When it is on
 

@@ -8,17 +8,19 @@ with your project's own README.
 
 ## What you get
 
-- **One set of rules for every AI tool**, in [`AGENTS.md`](AGENTS.md), with Claude subagents for
-  search, implementation, review and security triage.
-- **Decisions written down once**, as ADRs that are never rewritten, so agents stop reopening
-  settled questions. Nine starter ADRs explain every choice the template makes:
-  [`docs/adr/`](docs/adr/).
-- **Layered commits** that make agent-sized changes reviewable, checked by CI.
-- **Dependency security**: Dependabot, dependency review and OSV-Scanner find vulnerable packages
-  from live databases, and an agent explains each finding and drafts the fix.
+- **One set of rules for every AI tool**, in [`AGENTS.md`](AGENTS.md) (read natively by OpenAI
+  Codex and Antigravity), with ready-to-use pointers for Claude Code ([`CLAUDE.md`](CLAUDE.md)),
+  Gemini ([`GEMINI.md`](GEMINI.md)), GitHub Copilot, and Cursor, plus Claude subagents for search,
+  implementation, review, and security triage.
+- **Two setup profiles**, chosen in one prompt: **Solo / Vibe Coder** (lightweight guardrails so
+  you can build fast) or **Team / Production** (full layered commits, formal proposals, and nine
+  starter ADRs in [`docs/adr/`](docs/adr/)).
+- **Security built in for public and private repos**: free CI secret scanning (TruffleHog OSS),
+  Dependabot, dependency review, OSV-Scanner, hardened tool permissions, and code-level security +
+  prompt-injection guardrails.
 - **Teaching built in**: a [learning path](docs/learning-path.md) for people new to these practices,
-  a [beginner folder](docs/new-to-coding/) for people new to coding, a shared
-  [glossary](docs/glossary.md), and a teaching mode for agents.
+  a [beginner folder](docs/new-to-coding/) (including a [guide to working with AI agents](docs/new-to-coding/working-with-agents.md)),
+  a shared [glossary](docs/glossary.md), and a teaching mode for agents.
 
 ## Start a new project
 
@@ -53,6 +55,24 @@ No agent? Follow the same steps yourself:
 
 GitHub doesn't copy repository settings from a template. The setup steps list the few the
 conventions depend on, such as merge commits and Dependabot.
+
+## Apply to an existing repo
+
+Already have a repo (including an unstructured or "vibe-coded" one)? Don't overwrite your files—use
+the non-destructive overlay script instead:
+
+```bash
+git clone https://github.com/opinuendo/Agentic_Repo_Template.git /tmp/agentic-template
+bash /tmp/agentic-template/template/adopt.sh /path/to/your-existing-repo
+```
+
+Then open your repo with your AI agent and say:
+
+> Finish adopting the template by following "Adopting into an existing repo" in STARTING_POINT.md.
+
+`adopt.sh` never overwrites existing files, safely appends missing entries to `.gitignore`, and
+lists any conflicting files (like an existing `ci.yml` or `AGENTS.md`) for you or your agent to
+merge without rewriting your application code.
 
 ## Learn more
 
