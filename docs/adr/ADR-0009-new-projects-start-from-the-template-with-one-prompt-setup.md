@@ -18,32 +18,48 @@ long manual checklist, which suits neither beginners nor an agent-first repo.
 - **Template-only files live in `template/`**, plus the few files the cleanup script
   names. The top-level `README.md` describes the template; the project README waits in
   `template/project-README.md`.
-- **Setup is one prompt.** A person asks their agent to follow "Setting up a new project" in
-  [`STARTING_POINT.md`](../../STARTING_POINT.md). The agent asks the questions only a person can
-  answer, runs `template/cleanup.sh` for the mechanical part, fills in the placeholders, and commits
-  in layers. A person can follow the same steps by hand.
-- **The cleanup script refuses to run in the template repo itself**, so the template can't be wiped
+- **Setup is one prompt with two profiles.** A person asks their agent to follow "Setting up a new
+  project" in [`STARTING_POINT.md`](../../STARTING_POINT.md). The agent asks which profile fits:
+  - **Solo / Vibe Coder (lightweight):** Keeps the essential guardrails (feature branches, PRs,
+    Conventional Commits, CI checks, security baseline, `docs/next-steps.md`, and agreeing on a
+    short plan before coding), while relaxing mandatory multi-layer `git add -p` commits and formal
+    proposals so a newcomer can start building in minutes.
+  - **Team / Production (full):** Keeps full layered commits (ADR-0002), merge-only PRs, formal
+    proposals (`docs/proposals/`), and all nine starter ADRs.
+  A Solo / Vibe Coder project can graduate to Team / Production later without restructuring.
+- **The agent runs `template/cleanup.sh`** for new projects (removing template-only files) or
+  **`template/adopt.sh <target-repo>`** for existing repos (a non-destructive, no-clobber overlay
+  that merges `.gitignore`, skips template-only files, and lists any existing files to merge without
+  refactoring app code in the adoption PR). A person can follow the same steps by hand.
+- **Both scripts refuse to run against the template repo itself**, so the template can't be wiped
   by accident.
-- **A template-only CI check** runs the cleanup on a copy in the template repo, so a change that
-  breaks setup is caught before anyone uses it.
-- New projects keep ADR-0001 to ADR-0009 as `Proposed`, and record their own decisions from
-  ADR-0010 onward. This ADR stays as the record of how the project was created.
+- **A template-only CI check** tests both `cleanup.sh` (new project) and `adopt.sh` (mock existing
+  repo) on copies in the template repo, so a change that breaks either path is caught before anyone
+  uses it.
+- New projects keep ADR-0001 to ADR-0009 as `Proposed` (or adopt the lightweight subset in Solo /
+  Vibe Coder mode), and record their own decisions from ADR-0010 onward. This ADR stays as the
+  record of how the project was created.
 
 ## Consequences
 
 ### Positive
 
 - A new project is ready in minutes, with nothing left over from the template.
+- Beginners and solo vibe coders get strong guardrails without high upfront ceremony, while teams
+  still get full layered commits and formal ADR/proposal discipline.
 - Setup works the same whichever AI tool a person uses, or none.
 
 ### Negative
 
 - Changes to the template must keep `template/cleanup.sh` in step. The template-only CI check
   catches most breaks.
+- Supporting two setup profiles adds a few extra lines to the setup instructions.
 - Projects created earlier don't receive later template improvements; GitHub templates copy once.
 
 ## Alternatives considered
 
+- **One strict process for everyone.** Rejected: mandatory layered commits (`git add -p`), formal
+  proposals, and nine ADRs before line 1 of code make beginners abandon the guardrails altogether.
 - **A copy-and-edit checklist only.** Rejected: slow and easy to get wrong, especially for beginners.
 - **A setup script that asks every question itself.** Rejected: answers such as the project's
   commands need judgment an agent or person brings; the script does only the mechanical part.

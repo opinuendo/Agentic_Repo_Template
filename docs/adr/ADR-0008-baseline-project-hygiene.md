@@ -15,9 +15,9 @@ shared settings for indentation and line endings.
 
 - **[`CONTRIBUTING.md`](../../CONTRIBUTING.md)** gives contributors the git rules in a few lines, citing
   ADR-0002 and linking to [`docs/conventions/commits.md`](../conventions/commits.md).
-- **[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)** runs the install, lint, test and build
-  commands on every PR and push to `main`. While a command is still unset it skips that step with a
-  warning, so a fresh copy of the template passes on day one.
+- **[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)** runs the install, lint, format
+  check, test and build commands on every PR and push to `main`. While a command is still unset it
+  skips that step with a warning, so a fresh copy of the template passes on day one.
 - **The same workflow checks commit messages** in a PR for Conventional Commits prefixes, skipping
   merge commits, whose messages ADR-0002 itself requires.
 - **[`.editorconfig`](../../.editorconfig)** sets UTF-8, LF line endings, a final newline, and
