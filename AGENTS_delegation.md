@@ -16,7 +16,9 @@ file holds the detail (ADR-0004).
   tokens.
 - After one failed attempt, escalate a tier rather than retrying the same one; the same model on the
   same problem usually gets the same result.
-- Each tool maps tiers to its own models; for Claude, see [`CLAUDE.md`](CLAUDE.md).
+- Each tool maps tiers to its own models: see [`CLAUDE.md`](CLAUDE.md) for Claude and
+  [`GEMINI.md`](GEMINI.md) for Gemini (OpenAI Codex reads `AGENTS.md` natively and maps tiers in
+  its own config).
 
 ## Delegating well
 

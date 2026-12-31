@@ -1,0 +1,8 @@
+---
+description: Canonical repository instructions for all AI tools (ADR-0003)
+alwaysApply: true
+---
+
+Read and follow `AGENTS.md` at the repository root. It is the single canonical guide for every AI
+tool working in this repo (ADR-0003). Load specialty `AGENTS_<topic>.md` files only when the task
+matches the Agent files table in `AGENTS.md`.
