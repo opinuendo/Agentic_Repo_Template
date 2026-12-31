@@ -16,7 +16,10 @@ files = glob.glob("**/*.md", recursive=True) + glob.glob(".*/**/*.md", recursive
 # In the template repo, the project README's links only work once setup moves it to the root.
 files = [f for f in files if f != os.path.join("template", "project-README.md")]
 for f in files:
-    for m in re.finditer(r"\]\(([^)\s#]*)(#[^)]*)?\)", open(f, encoding="utf-8").read()):
+    raw = open(f, encoding="utf-8").read()
+    text = re.sub(r"```.*?```", "", raw, flags=re.S)
+    text = re.sub(r"`[^`\n]+`", "", text)
+    for m in re.finditer(r"\]\(([^)\s#]*)(#[^)]*)?\)", text):
         target, anchor = m.group(1), m.group(2)
         if target.startswith(("http://", "https://", "mailto:")):
             continue
