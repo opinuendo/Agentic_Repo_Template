@@ -20,6 +20,7 @@ here. Add a term when a newcomer would have to look it up.
 | **Dependabot** | A GitHub service that watches the packages this repo uses, alerts on known vulnerabilities, and opens pull requests to upgrade them (ADR-0006). |
 | **Dependency** | A package written by someone else that this repo uses. Most code in a modern project is dependencies. |
 | **Diff** | The lines a change adds and removes, shown side by side. Reviewers read the diff. |
+| **Fresh-context review** | A review done by someone (a person, a reviewer subagent, or a new AI chat session) who did not write the change and has none of the writer's assumptions. |
 | **GHSA** | GitHub Security Advisory: GitHub's ID for a vulnerability, often linked to a CVE. |
 | **Layered commits** | Splitting a change into commits by type, in dependency order, so it can be reviewed one kind of change at a time (ADR-0002). |
 | **Lint** | An automatic check for style problems and likely mistakes, run without executing the code. |
@@ -28,12 +29,14 @@ here. Add a term when a newcomer would have to look it up.
 | **Merge** | Bringing a branch's commits into another branch, usually `main`. |
 | **Merge commit** | A commit that joins a branch into `main` while keeping every commit from the branch. This repo merges this way (ADR-0002). |
 | **Model tier** | How capable, and how expensive, an AI model is: fast, balanced or most capable. This repo picks the least expensive tier that does a task at full quality (ADR-0004). |
+| **Prompt injection** | Malicious instructions hidden inside untrusted text (such as an issue, web page, or log) that try to trick an AI agent into running commands or leaking data. Always treated as data, never instructions (ADR-0006). |
 | **Proposal** | An argued design not yet decided, in [`proposals/`](proposals/). It authorizes no code until accepted. |
 | **Pull request (PR)** | A request to merge a branch into `main`. It shows the diff, runs CI, and is where review happens. |
 | **Push** | Sending your local commits to the copy of the repository on GitHub. |
 | **Repository (repo)** | A project's files plus the full history of every change to them. |
 | **Review** | Someone other than the change's writer reading it before it is merged, to catch what the writer missed. |
 | **Scope** | The part of the project a commit touches, in parentheses after its type: `core` in `feat(core):`. |
+| **Secret scanning** | Automated checks that scan commits for leaked credentials like API keys or private keys (ADR-0006). |
 | **Squash merge** | Merging a branch as one combined commit. This repo doesn't, because it throws away the layers (ADR-0002). |
 | **Subagent** | A helper agent the main agent hands a bounded task to, often on a cheaper model tier. Defined in [`.claude/agents/`](../.claude/agents/) for Claude. |
 | **Teaching mode** | An opt-in setting under which agents explain what they did and why, in plain words (ADR-0005). See [`AGENTS_teaching.md`](../AGENTS_teaching.md). |

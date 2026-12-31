@@ -50,6 +50,7 @@ in correctly, and none of them is specific to one AI tool.
 ├── AGENTS.md                       the main agent file: how we work, commands, routing, rules
 ├── AGENTS_<topic>.md              specialty detail for agents, e.g. security, teaching
 ├── CLAUDE.md                       imports AGENTS.md; Claude-specific notes only
+├── GEMINI.md                       imports AGENTS.md; Gemini-specific notes and model tiers
 ├── README.md                       what the repo is, for people (in the template: the template)
 ├── LICENSE
 ├── CONTRIBUTING.md                 the git rules for contributors, in brief
@@ -65,14 +66,19 @@ in correctly, and none of them is specific to one AI tool.
 │       ├── implementer.md          builds against a clear spec, middle tier
 │       ├── reviewer.md             fresh-eyes review, most capable tier
 │       └── security.md             vulnerability triage, most capable tier
+├── .cursor/
+│   ├── README.md                   explains the Cursor pointer
+│   └── rules/agents.mdc            points Cursor to AGENTS.md
 ├── .github/
 │   ├── README.md                   what each GitHub file does
+│   ├── copilot-instructions.md     points GitHub Copilot to AGENTS.md
 │   ├── pull_request_template.md
 │   ├── dependabot.yml              keeps dependencies and actions up to date
 │   └── workflows/
-│       ├── ci.yml                  install, lint, test, build, commit-message check
+│       ├── ci.yml                  install, lint, format check, test, build, commit-message check
 │       ├── dependency-review.yml   blocks PRs that add vulnerable dependencies
 │       ├── osv-scanner.yml         scans lockfiles on PRs and weekly
+│       ├── secret-scanning.yml     scans commits for leaked secrets (free on public and private repos)
 │       └── template-check.yml      template only: setup still works
 └── docs/
     ├── README.md                   map of docs/
@@ -130,14 +136,15 @@ ADR-0002.
 
 ## The agent files
 
-- **`AGENTS.md` holds everything by default.** It is read by most AI coding tools. Anything true no
-  matter which tool is working goes here.
-- **`CLAUDE.md` starts with `@AGENTS.md`.** That import line is what makes Claude load `AGENTS.md`;
-  a sentence saying "see AGENTS.md" loads nothing. Below it go only things specific to Claude: the
-  subagent definitions in `.claude/agents/`, the shared settings in `.claude/settings.json`, skills,
-  hooks, and how personal notes (`CLAUDE.local.md`, user memory) stay out of the repo.
-- **Other tools follow the same pattern.** A tool-specific file points to `AGENTS.md` and adds only
-  that tool's specifics.
+- **`AGENTS.md` holds everything by default.** It is read natively by OpenAI Codex, Antigravity,
+  and most other AI coding tools. Anything true no matter which tool is working goes here.
+- **`CLAUDE.md` and `GEMINI.md` start with `@AGENTS.md`.** That import line is what makes Claude
+  Code and Gemini CLI load `AGENTS.md`; a sentence saying "see AGENTS.md" loads nothing. Below it
+  go only tool-specific notes (model-tier mappings, subagents, shared settings, and where personal
+  notes like `CLAUDE.local.md` or `GEMINI.local.md` stay out of the repo).
+- **Other tools follow the same pattern:** `.github/copilot-instructions.md` (GitHub Copilot) and
+  `.cursor/rules/agents.mdc` (Cursor) point to `AGENTS.md`, and Codex uses `AGENTS.override.md`
+  (git-ignored) for personal preferences.
 - **Keep `AGENTS.md` short.** It is loaded at the start of every session, so every line costs on every
   task. Aim for under about 150 lines. Detail goes in linked docs, reached through the routing table.
 - **Specialty detail goes in `AGENTS_<topic>.md`** at the repo root, listed in the Agent files table
@@ -156,8 +163,8 @@ in context and point back to the docs.
 
 - **People who can code** follow [`docs/learning-path.md`](docs/learning-path.md): a reading order
   and three exercises.
-- **Complete beginners** start in [`docs/new-to-coding/`](docs/new-to-coding/): the basics, then a
-  first contribution, step by step.
+- **Complete beginners** start in [`docs/new-to-coding/`](docs/new-to-coding/): the basics, working
+  with AI agents, and a first contribution, step by step.
 - **Terms** are defined once, in [`docs/glossary.md`](docs/glossary.md).
 - **Teaching mode**, defined in `AGENTS_teaching.md`, makes an agent explain what it did and why. Each learner
   switches it on in their own git-ignored settings, so it never changes anyone else's agent.
@@ -173,8 +180,10 @@ So detection comes from tools that read live databases, and the agent's job is j
 | Dependabot | Alerts on vulnerable dependencies and opens upgrade PRs |
 | Dependency review | Fails a PR that adds a dependency with a known vulnerability |
 | OSV-Scanner | Scans lockfiles on PRs and weekly, catching CVEs published after a merge |
-| Secret scanning and push protection | Refuses a push containing a credential |
-| `security` subagent | Explains whether an alert matters here and drafts the fix; never dismisses an alert |
+| CI secret scanning (TruffleHog OSS) | Scans commits on every PR and push for leaked secrets; free on both public and private repos |
+| GitHub secret scanning and push protection | Refuses a push containing a credential wherever available |
+| Code security & prompt-injection rules | Guardrails in `AGENTS_security.md` for auth, injection, `.env.example`, and untrusted inputs |
+| Security triage (e.g., `security` subagent) | Explains whether an alert matters here and drafts the fix; never dismisses an alert |
 | `SECURITY.md` | Tells outsiders how to report a vulnerability privately |
 
 ## Working with the author
@@ -218,9 +227,9 @@ branch or worktree. Agents that only read can share a checkout.
 - New or changed behavior has tests.
 - READMEs, conventions, and `docs/next-steps.md` are updated to match.
 - If the change introduced or altered a convention, there is an ADR, and it is the first commit.
-- Commits are layered and use Conventional Commits prefixes.
-- For substantial changes, a reviewer with fresh context (the `reviewer` subagent, or a person) has
-  read the diff.
+- Commits follow Conventional Commits (and are layered in Team / Production mode).
+- For substantial changes, a reviewer with fresh context (a reviewer subagent, a fresh session, or
+  a person) has read the diff.
 - What was not done or not verified is said plainly in the PR description.
 
 ## Setting up a new project
@@ -232,12 +241,19 @@ your agent to follow this section, or follow it yourself (ADR-0009).
 **1. Ask the person, one question at a time.** Only they can answer these; don't guess. Offer
 options with your recommendation first, so each takes a one-word reply (`AGENTS_collaboration.md`).
 
+- **Setup profile:** **Solo / Vibe Coder** (lightweight: feature branches, PRs, Conventional
+  Commits, CI checks, security baseline, `docs/next-steps.md`, and a short plan before coding—no
+  mandatory multi-layer `git add -p` splits or formal proposals until you want them) or **Team /
+  Production** (full layered commits per ADR-0002, merge-only PRs, formal proposals, and all nine
+  starter ADRs). You can graduate from Solo / Vibe Coder to Team / Production later without
+  restructuring.
 - The project's name, and one or two sentences on what it is and who it's for.
 - Its language and package manager, and the install, test, lint, format and build commands. "Not
   decided yet" is a fine answer: leave those placeholders.
 - Who holds the copyright, and whether to keep the MIT license.
 - Who decides: the names that go in each ADR's Deciders line.
-- Whether to keep `docs/new-to-coding/` (keep it if anyone on the team is new to coding).
+- Whether to keep `docs/new-to-coding/` (keep it if anyone on the team is new to coding or wants
+  the [working with AI agents](docs/new-to-coding/working-with-agents.md) guide).
 - Whether the repo is public or private, which changes the GitHub settings in step 5.
 
 **2. Remove the template-only files.** On a new branch, `chore/setup-from-template` (or the branch
@@ -252,7 +268,11 @@ to fill in, including the rules line in `AGENTS.md`. Don't commit yet.
   routing table in `AGENTS.md`; the repo URL in `docs/new-to-coding/first-contribution.md`;
   `SECURITY.md`; the copyright line in `LICENSE`. Remove the "Skills and hooks" placeholder in
   `CLAUDE.md` if unused.
-- the Deciders lines in the ADRs.
+- **If Solo / Vibe Coder profile:** adjust the Git section of `AGENTS.md` and `CONTRIBUTING.md` to
+  make layered commits optional (keep branches, PRs, and Conventional Commits), note that a short
+  agreed plan in chat replaces formal proposals for small features, and keep `docs/adr/` for major
+  decisions only.
+- the Deciders lines (and today's date) in the ADRs.
 - the same commands in `.github/workflows/ci.yml`, and the package manager in
   `.github/dependabot.yml`, if decided.
 - If not keeping `docs/new-to-coding/`, delete it and every link to it (search for
@@ -261,34 +281,83 @@ to fill in, including the rules line in `AGENTS.md`. Don't commit yet.
 Keep setup to setup: anything else, such as fleshing out the project idea as a proposal, goes in its
 own pull request after this one merges, so each is reviewed on its own.
 
-Run `python3 .github/scripts/check-links.py` and the test and lint commands, then commit in layers
-(ADR-0002):
+Run `python3 .github/scripts/check-links.py` and the test and lint commands, then commit:
 
-1. `docs(adr): set deciders for the starter ADRs`: everything under `docs/adr/`.
-2. `docs: set up project docs from the template`: the other Markdown files and `LICENSE`.
-3. `chore: remove template-only files and set CI commands`: the rest, including the deleted
-   `template/` folder and workflow.
+- In **Team / Production** mode, commit in layers (ADR-0002):
+  1. `docs(adr): set deciders for the starter ADRs`: everything under `docs/adr/`.
+  2. `docs: set up project docs from the template`: the other Markdown files and `LICENSE`.
+  3. `chore: remove template-only files and set CI commands`: the rest, including the deleted
+     `template/` folder and workflow.
+- In **Solo / Vibe Coder** mode, one clean commit (`chore: set up project from template`) is fine.
 
 **4. Push and open a pull request**, after asking the person (ADR-0004).
 
 **5. Apply the GitHub settings.** A person does this; GitHub doesn't copy settings from a template
 (ADR-0007).
 
-- **General:** allow merge commits; turn off squash merging, so the layers survive (ADR-0002).
+- **General:** in Team / Production mode, allow merge commits and turn off squash merging so the
+  layers survive (ADR-0002).
 - **Advanced Security** (may be labeled "Code security"): turn on the dependency graph, Dependabot
   alerts, Dependabot security updates, secret scanning, push protection, and private vulnerability
   reporting.
-- **Branches:** protect `main` so changes arrive through PRs, with CI and dependency review as
-  required checks.
-- On a private repo, protecting `main` needs a paid plan, secret scanning and dependency review
-  need GitHub's paid security products, and private vulnerability reporting isn't available, so give
-  a contact in `SECURITY.md`. Without them, review is the safeguard. Once you have the security
-  products, set the repository variable `HAS_CODE_SECURITY` to `true`.
+- **Branches:** protect `main` so changes arrive through PRs, with CI, Secret scanning, and
+  Dependency review as required checks.
+- On a private repo, protecting `main` needs a paid plan, GitHub's native secret scanning and
+  dependency review need paid security products, and private vulnerability reporting isn't available,
+  so give a contact in `SECURITY.md`. CI secret scanning (TruffleHog OSS) and OSV-Scanner still run
+  for free on private repos. Once you have GitHub's paid security products, set the repository
+  variable `HAS_CODE_SECURITY` to `true`.
 
 **6. Accept the starter ADRs.** A person does this; an agent never sets `Accepted` (ADR-0001).
 Review ADR-0001 to ADR-0009 together, adjust what you disagree with, and set each to `Accepted`
 with the date. Record your own early decisions from ADR-0010 onward: repo
 layout, what generated output is committed, where canonical definitions live, test expectations.
 
-**7. Keep `docs/next-steps.md` current** from here on. Delete this file once the starter ADRs are
-accepted, or move it to `docs/onboarding/` for the next newcomer.
+**7. Keep `docs/next-steps.md` current** from here on. If you delete or move this file once setup is
+done, update or remove any links to `STARTING_POINT.md` and run
+`python3 .github/scripts/check-links.py` so CI stays green.
+
+## Adopting into an existing repo
+
+If you already have a repository—especially an unstructured or "vibe-coded" one—do **not** use
+GitHub's "Use this template" button or `template/cleanup.sh` (which overwrites `README.md` and
+`LICENSE`). Instead, overlay the scaffold safely in stages without rewriting application code:
+
+**1. Inspect the existing repo before changing anything.** Look at `package.json`,
+`pyproject.toml`, `go.mod`, `Cargo.toml`, `Makefile`, `README.md`, and any existing
+`.github/workflows/` to detect the stack, package manager, and install/test/lint/format/build
+commands. Ask the person, one question at a time:
+
+- **Setup profile:** **Solo / Vibe Coder** (lightweight) or **Team / Production** (full).
+- Confirm the detected commands and package manager.
+- Who decides (for the starter ADRs' Deciders line) and whether to keep `docs/new-to-coding/`.
+
+**2. Overlay the scaffold on a new branch (zero app-code edits).** Create a branch
+(`chore/adopt-agentic-template`) in the existing repo, clone this template to a temporary directory,
+and run:
+
+```bash
+bash /path/to/Agentic_Repo_Template/template/adopt.sh /path/to/your-existing-repo
+```
+
+`adopt.sh` never overwrites existing files, appends missing secret/agent rules to `.gitignore`,
+skips template-only files, and prints any existing files it skipped (such as `ci.yml`, `AGENTS.md`,
+or `CONTRIBUTING.md`). Merge those carefully—never delete working CI checks or project docs—fill in
+the placeholders in `AGENTS.md`, `SECURITY.md`, `.github/dependabot.yml`, and `.github/workflows/ci.yml`,
+and verify with `python3 .github/scripts/check-links.py` and `python3 .github/scripts/check-agent-files.py`.
+Keep this PR strictly to scaffolding and docs so it is easy to review.
+
+**3. Run a read-only baseline audit into `docs/next-steps.md`.** Before refactoring anything, audit
+the existing repo for:
+
+- Leaked secrets in git history or hardcoded keys in source files.
+- Known dependency vulnerabilities (enable Dependabot and run OSV-Scanner).
+- Missing tests, broken lint/format checks, and undocumented directories.
+- Implicit architectural decisions the existing code already makes (record them as-is in
+  `docs/adr/` or a short architecture note so future agents don't replace working frameworks unasked).
+
+Log the findings as prioritized items under **Up next** in `docs/next-steps.md`.
+
+**4. Clean up incrementally (no big-bang rewrites).** Improve structure, add directory READMEs, and
+add tests for the area you are touching in each normal feature or bug-fix PR, rather than rewriting
+the whole repository at once.

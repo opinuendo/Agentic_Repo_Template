@@ -28,8 +28,8 @@ Pick a small decision this repo hasn't made, such as how to name test files.
 1. `git switch -c practice/adr`
 2. Copy [`adr/template.md`](adr/template.md) to the next free number and fill it in. Spend most
    effort on "Alternatives considered".
-3. Ask the `reviewer` subagent, or a teammate, to review it. Compare their questions with what you
-   wrote.
+3. Ask a fresh-context reviewer (the `reviewer` subagent in Claude, a new chat session, or a
+   teammate) to review it. Compare their questions with what you wrote.
 4. `git switch main && git branch -D practice/adr`
 
 ### 2. Turn a messy branch into layered commits
@@ -47,5 +47,6 @@ Pick a small decision this repo hasn't made, such as how to name test files.
 
 1. Open any recent pull request, or your branch from exercise 2.
 2. Review it yourself first and write down what you'd raise.
-3. Ask the `reviewer` subagent to review the same change.
+3. Ask a fresh-context reviewer (the `reviewer` subagent in Claude, or a new chat session) to review
+   the same change.
 4. Compare the two lists. What did each of you catch that the other missed?
