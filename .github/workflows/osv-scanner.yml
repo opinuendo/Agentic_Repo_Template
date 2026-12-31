@@ -46,8 +46,9 @@ jobs:
       security-events: write # to show results in the Security tab
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
     with:
-      # The Security tab upload is free on public repos; private repos need GitHub's paid product.
-      upload-sarif: ${{ !github.event.repository.private }}
+      # The Security tab upload is free on public repos; private repos need GitHub's paid product
+      # (set the repository variable HAS_CODE_SECURITY to true once enabled).
+      upload-sarif: ${{ !github.event.repository.private || vars.HAS_CODE_SECURITY == 'true' }}
 
   scan-scheduled:
     name: Scan main
@@ -59,4 +60,4 @@ jobs:
       security-events: write
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
     with:
-      upload-sarif: ${{ !github.event.repository.private }}
+      upload-sarif: ${{ !github.event.repository.private || vars.HAS_CODE_SECURITY == 'true' }}
